@@ -5,6 +5,7 @@ go 1.25
 require (
 	github.com/olekukonko/tablewriter v1.1.1
 	github.com/spf13/cobra v1.10.1
+	go.yaml.in/yaml/v3 v3.0.4
 )
 
 require (
