@@ -54,5 +54,7 @@ func NewRootCommand(stdout, stderr io.Writer) *cobra.Command {
 	rootCmd.PersistentFlags().StringVar(&outputFormat, "format", "human", "Output format: human or json")
 	rootCmd.PersistentFlags().BoolVar(&jsonOutput, "json", false, "Shortcut for --format json")
 
+	addSourceCommands(rootCmd)
+
 	return rootCmd
 }
