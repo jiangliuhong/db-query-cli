@@ -14,17 +14,16 @@ AI agents can inspect database structure and run bounded read-only queries witho
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Support connection configuration from `~/.db-query-cli-config` and from the current command directory, with current directory config taking precedence. (Phase 1)
+- [x] Default to human-readable terminal output while also supporting JSON output for agent parsing. (Phase 1)
+- [x] Be implemented in Go 1.25. (Phase 1)
 
 ### Active
 
-- [ ] Support connection configuration from `~/.db-query-cli-config` and from the current command directory, with current directory config taking precedence.
 - [ ] Support MySQL 5.x, MySQL 8.x, StarRocks, and PostgreSQL database targets.
 - [ ] Provide metadata commands for databases, tables, columns, indexes, create-table DDL, and sample rows.
 - [ ] Provide read-only data query commands for `SELECT`-style queries with enforced limits and timeouts.
-- [ ] Default to human-readable terminal output while also supporting JSON output for agent parsing.
 - [ ] Block write or mutation SQL and other unsafe operations by default.
-- [ ] Be implemented in Go 1.25.
 - [ ] Be usable from an agent skill that shells out to the CLI.
 
 ### Out of Scope
@@ -37,7 +36,7 @@ AI agents can inspect database structure and run bounded read-only queries witho
 
 ## Context
 
-The repository currently contains only `README.md`, `LICENSE`, and local Codex configuration. This is a greenfield project.
+The repository now contains the Phase 1 Go CLI foundation, including the root command, YAML configuration loading, redacted source inspection commands, stable output rendering, and stable application errors.
 
 The primary user is an AI agent, not a human analyst. That changes the interface priorities: commands must be deterministic, errors must be structured, JSON output must be stable, and defaults must protect production databases from accidental writes or runaway queries.
 
@@ -72,10 +71,10 @@ The CLI should expose a small set of composable commands rather than a broad SQL
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Build as a Go 1.25 CLI | User requested Go 1.25 and the target is a portable shell tool. | — Pending |
-| Use config files instead of requiring DSNs on every command | Agent workflows need named, repeatable data sources without exposing credentials in prompts. | — Pending |
-| Current directory config overrides user config | Project-specific agent tasks should be able to override global defaults safely. | — Pending |
-| Default to human-readable output and opt into JSON | Human inspection remains useful, while agents can request stable JSON. | — Pending |
+| Build as a Go 1.25 CLI | User requested Go 1.25 and the target is a portable shell tool. | Implemented in Phase 1 |
+| Use config files instead of requiring DSNs on every command | Agent workflows need named, repeatable data sources without exposing credentials in prompts. | Implemented in Phase 1 |
+| Current directory config overrides user config | Project-specific agent tasks should be able to override global defaults safely. | Implemented in Phase 1 |
+| Default to human-readable output and opt into JSON | Human inspection remains useful, while agents can request stable JSON. | Implemented in Phase 1 |
 | Defer MCP support | User explicitly said v1 should not provide MCP capability. | — Pending |
 | Block mutations by default | Agent-driven database access must be safe for production-like data sources. | — Pending |
 
@@ -97,4 +96,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state.
 
 ---
-*Last updated: 2026-04-23 after initialization*
+*Last updated: 2026-04-24 after Phase 1 completion*
