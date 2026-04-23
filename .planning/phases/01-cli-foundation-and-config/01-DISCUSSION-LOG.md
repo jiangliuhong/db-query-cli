@@ -1,116 +1,116 @@
 # Phase 1: CLI Foundation and Config - Discussion Log
 
-> **Audit trail only.** Do not use as input to planning, research, or execution agents.
-> Decisions are captured in CONTEXT.md — this log preserves the alternatives considered.
+> **仅作为审计记录。** 不要把本文件作为 planning、research 或 execution agent 的输入。
+> 决策已经记录在 CONTEXT.md 中；本日志只保留讨论过的选项和取舍。
 
-**Date:** 2026-04-23
-**Phase:** 1-CLI Foundation and Config
-**Areas discussed:** Configuration files, source override rules, secret handling, CLI source flag, JSON envelope, human output, exit codes
-
----
-
-## Configuration Files
-
-| Option | Description | Selected |
-|--------|-------------|----------|
-| YAML config | Use YAML for `~/.db-query-cli-config` and project `.db-query-cli-config`. | ✓ |
-| Other formats | TOML or JSON were possible alternatives from planning research. | |
-
-**User's choice:** YAML config.
-**Notes:** Config lives globally at `~/.db-query-cli-config` and locally in the current project as `.db-query-cli-config`. Multiple data sources are supported.
+**日期:** 2026-04-23
+**阶段:** 1-CLI Foundation and Config
+**讨论范围:** 配置文件、数据源覆盖规则、密钥处理、CLI 数据源 flag、JSON envelope、human 输出、退出码
 
 ---
 
-## Source Override Rules
+## 配置文件
 
-| Option | Description | Selected |
-|--------|-------------|----------|
-| Entire source override | If global and project configs define the same source, project source replaces the whole global source. | ✓ |
-| Field-level merge | Project source only overrides fields it defines. | |
-| Error on duplicate | Duplicate source names are invalid. | |
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| YAML config | `~/.db-query-cli-config` 和项目 `.db-query-cli-config` 都使用 YAML。 | ✓ |
+| Other formats | TOML 或 JSON 是规划研究阶段考虑过的替代方案。 | |
 
-**User's choice:** Entire source override.
-**Notes:** This keeps precedence simple and predictable for agent use.
-
----
-
-## Secret Handling
-
-| Option | Description | Selected |
-|--------|-------------|----------|
-| Direct values plus `${ENV_NAME}` | Allow literal secrets and environment variable references. | ✓ |
-| Env vars only | Require all secrets to come from environment variables. | |
-| Both, examples only env | Allow both but examples only show env vars. | |
-
-**User's choice:** Direct values plus `${ENV_NAME}`.
-**Notes:** Documentation should still steer users toward env references for safer project configs.
+**用户选择:** YAML config。
+**备注:** 配置全局存放在 `~/.db-query-cli-config`，项目本地配置存放为当前项目的 `.db-query-cli-config`。支持多个数据源。
 
 ---
 
-## CLI Source Selection
+## 数据源覆盖规则
 
-| Option | Description | Selected |
-|--------|-------------|----------|
-| `--source prod` only | Long flag for source selection. | |
-| `-s prod` only | Short flag for source selection. | |
-| Both `--source prod` and `-s prod` | Support long and short forms. | ✓ |
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| Entire source override | 如果全局和项目配置定义了同名 source，项目 source 整体替换全局 source。 | ✓ |
+| Field-level merge | 项目 source 只覆盖它显式写出的字段。 | |
+| Error on duplicate | 同名 source 视为配置错误。 | |
 
-**User's choice:** Support both.
-**Notes:** Applies to all source-aware commands.
-
----
-
-## JSON Output Envelope
-
-| Option | Description | Selected |
-|--------|-------------|----------|
-| `ok/data/meta/warnings/error` envelope | Stable agent-friendly response shape with `format_version: "v1"`. | ✓ |
-| Ad hoc per-command JSON | Each command returns only its data shape. | |
-
-**User's choice:** Use the proposed stable envelope.
-**Notes:** Error shape includes `code`, `message`, and `details`.
+**用户选择:** Entire source override。
+**备注:** 这种规则对 agent 使用更简单、更可预测。
 
 ---
 
-## Human Output
+## 密钥处理
 
-| Option | Description | Selected |
-|--------|-------------|----------|
-| Tables for lists, key-value for details | Readable default mode tailored to result shape. | ✓ |
-| All key-value | Easy to copy but less suited for lists. | |
-| JSON-like plain text | Close to machine output but less natural for humans. | |
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| Direct values plus `${ENV_NAME}` | 允许直接写密钥，也允许引用环境变量。 | ✓ |
+| Env vars only | 所有密钥都必须来自环境变量。 | |
+| Both, examples only env | 允许两者，但示例只展示环境变量方式。 | |
 
-**User's choice:** Tables for lists, key-value for details.
-**Notes:** Human-readable mode remains default.
+**用户选择:** Direct values plus `${ENV_NAME}`。
+**备注:** 文档应继续引导用户在项目配置中优先使用环境变量引用。
 
 ---
 
-## Exit Codes
+## CLI 数据源选择
 
-| Code | Meaning | Selected |
-|------|---------|----------|
-| `0` | success | ✓ |
-| `1` | generic error | ✓ |
-| `2` | usage or invalid args | ✓ |
-| `3` | config error | ✓ |
-| `4` | source not found or invalid source | ✓ |
-| `5` | secret/env resolution error | ✓ |
-| `6` | output/render error | ✓ |
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| `--source prod` only | 只支持长参数选择数据源。 | |
+| `-s prod` only | 只支持短参数选择数据源。 | |
+| Both `--source prod` and `-s prod` | 同时支持长参数和短参数。 | ✓ |
 
-**User's choice:** Use the proposed Phase 1 exit code strategy.
-**Notes:** Database connection errors are deferred to Phase 2.
+**用户选择:** 同时支持两者。
+**备注:** 适用于所有需要数据源的命令。
+
+---
+
+## JSON 输出 Envelope
+
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| `ok/data/meta/warnings/error` envelope | 使用稳定、适合 agent 解析的响应结构，并带 `format_version: "v1"`。 | ✓ |
+| Ad hoc per-command JSON | 每个命令只返回自己的数据结构。 | |
+
+**用户选择:** 使用提议的稳定 envelope。
+**备注:** 错误结构包含 `code`、`message`、`details`。
+
+---
+
+## Human 输出
+
+| 选项 | 描述 | 是否选择 |
+|------|------|----------|
+| Tables for lists, key-value for details | 列表用表格，详情用 key-value，按结果类型选择最可读形式。 | ✓ |
+| All key-value | 都使用 key-value，便于复制，但不适合列表。 | |
+| JSON-like plain text | 接近机器输出，但对人类阅读不自然。 | |
+
+**用户选择:** 列表用表格，详情用 key-value。
+**备注:** human-readable 模式保持默认。
+
+---
+
+## 退出码
+
+| Code | 含义 | 是否选择 |
+|------|------|----------|
+| `0` | 成功 | ✓ |
+| `1` | 通用错误 | ✓ |
+| `2` | 用法错误或参数非法 | ✓ |
+| `3` | 配置错误 | ✓ |
+| `4` | 数据源不存在或数据源非法 | ✓ |
+| `5` | 密钥或环境变量解析错误 | ✓ |
+| `6` | 输出或渲染错误 | ✓ |
+
+**用户选择:** 使用提议的 Phase 1 退出码策略。
+**备注:** 数据库连接错误留到 Phase 2 定义。
 
 ---
 
 ## the agent's Discretion
 
-- Exact command package layout.
-- Exact YAML library.
-- Exact table renderer.
-- Whether JSON mode is exposed as `--json`, `--format json`, or both.
+- 具体命令包结构。
+- 具体 YAML 库。
+- 具体表格渲染库。
+- JSON 模式暴露为 `--json`、`--format json`，或两者都支持。
 
-## Deferred Ideas
+## 延后事项
 
-- Database connection error categories.
-- Actual database operations and query safety enforcement.
-- MCP support.
+- 数据库连接错误分类。
+- 真实数据库操作和查询安全执行。
+- MCP 支持。

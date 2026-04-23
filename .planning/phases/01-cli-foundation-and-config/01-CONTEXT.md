@@ -1,41 +1,41 @@
 # Phase 1: CLI Foundation and Config - Context
 
-**Gathered:** 2026-04-23
-**Status:** Ready for planning
+**收集时间:** 2026-04-23
+**状态:** Ready for planning
 
 <domain>
-## Phase Boundary
+## 阶段边界
 
-Phase 1 delivers the Go CLI foundation, YAML configuration loading, source selection, stable output contracts, stable configuration-related errors, and credential redaction. This phase does not implement real database connections, metadata queries, SQL execution, or SQL safety enforcement; those begin in later phases.
+Phase 1 交付 Go CLI 基础框架、YAML 配置加载、数据源选择、稳定输出契约、配置相关错误结构，以及凭据脱敏能力。本阶段不实现真实数据库连接、元数据查询、SQL 执行或 SQL 安全校验；这些内容从后续阶段开始。
 
 </domain>
 
 <decisions>
-## Implementation Decisions
+## 实现决策
 
-### Configuration Files
-- **D-01:** Configuration uses YAML.
-- **D-02:** The global config path is `~/.db-query-cli-config`.
-- **D-03:** The project-local config path is `.db-query-cli-config` in the command execution directory.
-- **D-04:** Config supports multiple named data sources.
-- **D-05:** When global and project config define the same source name, the project-local source replaces the entire global source. No field-level merge.
+### 配置文件
+- **D-01:** 配置文件使用 YAML 格式。
+- **D-02:** 全局配置路径为 `~/.db-query-cli-config`。
+- **D-03:** 项目本地配置路径为命令执行目录下的 `.db-query-cli-config`。
+- **D-04:** 配置支持多个命名数据源。
+- **D-05:** 当全局配置和项目配置存在同名数据源时，项目本地数据源整体覆盖全局数据源，不做字段级合并。
 
-### Secret Handling in Config
-- **D-06:** YAML config supports direct secret values and environment variable references such as `${ENV_NAME}`.
-- **D-07:** Documentation and examples should prefer environment variable references, but direct values are allowed.
+### 配置中的密钥处理
+- **D-06:** YAML 配置支持直接写入密钥值，也支持 `${ENV_NAME}` 形式的环境变量引用。
+- **D-07:** 文档和示例应优先展示环境变量引用方式，但允许直接写入值。
 
-### CLI Shape
-- **D-08:** Every source-aware command supports `--source <name>`.
-- **D-09:** Every source-aware command also supports the short form `-s <name>`.
-- **D-10:** JSON output is opt-in through a stable flag such as `--format json` or `--json`; default output remains human-readable.
+### CLI 形状
+- **D-08:** 所有需要数据源的命令都支持 `--source <name>`。
+- **D-09:** 所有需要数据源的命令也支持短参数 `-s <name>`。
+- **D-10:** JSON 输出通过稳定 flag 显式启用，例如 `--format json` 或 `--json`；默认输出保持 human-readable。
 
-### JSON Output Contract
-- **D-11:** JSON output uses a stable envelope with `ok`, `data`, `meta`, `warnings`, and `error`.
-- **D-12:** Successful JSON responses include source metadata when applicable, including `source`, `source_type`, and `format_version`.
-- **D-13:** Error JSON responses set `ok: false`, `data: null`, and include an `error` object with `code`, `message`, and `details`.
-- **D-14:** JSON output format starts at `format_version: "v1"`.
+### JSON 输出契约
+- **D-11:** JSON 输出使用稳定 envelope，包含 `ok`、`data`、`meta`、`warnings`、`error`。
+- **D-12:** 成功响应在适用时包含数据源元信息，包括 `source`、`source_type`、`format_version`。
+- **D-13:** 错误响应设置 `ok: false`、`data: null`，并包含带有 `code`、`message`、`details` 的 `error` 对象。
+- **D-14:** JSON 输出格式版本从 `format_version: "v1"` 开始。
 
-Example success envelope:
+成功响应示例：
 
 ```json
 {
@@ -51,7 +51,7 @@ Example success envelope:
 }
 ```
 
-Example error envelope:
+错误响应示例：
 
 ```json
 {
@@ -69,79 +69,79 @@ Example error envelope:
 }
 ```
 
-### Human-Readable Output
-- **D-15:** Human-readable output is the default.
-- **D-16:** List-style results should use tables.
-- **D-17:** Detail-style results should use key-value formatting.
+### Human-Readable 输出
+- **D-15:** human-readable 输出是默认模式。
+- **D-16:** 列表类结果应使用表格展示。
+- **D-17:** 详情类结果应使用 key-value 格式展示。
 
-### Errors and Exit Codes
-- **D-18:** Phase 1 defines stable exit codes for CLI/config/output failures.
-- **D-19:** Exit code `0` means success.
-- **D-20:** Exit code `1` means generic error.
-- **D-21:** Exit code `2` means usage or invalid arguments.
-- **D-22:** Exit code `3` means config error.
-- **D-23:** Exit code `4` means source not found or invalid source.
-- **D-24:** Exit code `5` means secret or environment variable resolution error.
-- **D-25:** Exit code `6` means output or render error.
-- **D-26:** Database connection errors are deferred to Phase 2.
+### 错误和退出码
+- **D-18:** Phase 1 定义 CLI、配置、输出渲染相关失败的稳定退出码。
+- **D-19:** 退出码 `0` 表示成功。
+- **D-20:** 退出码 `1` 表示通用错误。
+- **D-21:** 退出码 `2` 表示用法错误或参数非法。
+- **D-22:** 退出码 `3` 表示配置错误。
+- **D-23:** 退出码 `4` 表示数据源不存在或数据源配置非法。
+- **D-24:** 退出码 `5` 表示密钥或环境变量解析错误。
+- **D-25:** 退出码 `6` 表示输出或渲染错误。
+- **D-26:** 数据库连接错误留到 Phase 2 定义。
 
-### Credential Redaction
-- **D-27:** Passwords, DSNs, environment-derived secret values, and URL userinfo must not be printed in human output, JSON output, error details, or logs.
-- **D-28:** Redacted source inspection should show enough non-secret connection identity to confirm the selected source without revealing credentials.
+### 凭据脱敏
+- **D-27:** 密码、DSN、从环境变量解析出的密钥值、URL userinfo 都不能出现在 human 输出、JSON 输出、错误详情或日志中。
+- **D-28:** 脱敏后的数据源详情应展示足够的非敏感连接身份信息，方便确认当前选择的数据源，但不能泄露凭据。
 
 ### the agent's Discretion
-- Exact Cobra command package layout and internal package names.
-- Exact YAML parser selection, as long as the config format is YAML and errors are clear.
-- Exact table renderer, as long as default output is readable and deterministic.
-- Whether to support both `--json` and `--format json`, or only one primary flag plus alias, as long as JSON mode is easy for agents to request.
+- Cobra 命令包结构和 internal 包命名由实现阶段决定。
+- YAML 解析库由实现阶段选择，只要配置格式为 YAML 且错误清晰即可。
+- 表格渲染库由实现阶段选择，只要默认输出可读、确定、易测试即可。
+- JSON 模式可以支持 `--json`、`--format json`，或一个主 flag 加别名；要求是 agent 容易调用。
 
 </decisions>
 
 <canonical_refs>
-## Canonical References
+## 规范参考
 
-**Downstream agents MUST read these before planning or implementing.**
+**下游 research/planning/implementation agent 在规划或实现前必须阅读这些文件。**
 
-### Project Planning
-- `.planning/PROJECT.md` — Project vision, constraints, and locked global decisions.
-- `.planning/REQUIREMENTS.md` — Phase 1 requirements: CONF-01..05, CLI-01..05, SAFE-06.
-- `.planning/ROADMAP.md` — Phase 1 boundary and success criteria.
-- `.planning/research/STACK.md` — Recommended Go CLI stack.
-- `.planning/research/ARCHITECTURE.md` — Suggested component boundaries.
-- `.planning/research/PITFALLS.md` — Phase risks around secret leakage and output stability.
+### 项目规划
+- `.planning/PROJECT.md` — 项目愿景、约束和全局锁定决策。
+- `.planning/REQUIREMENTS.md` — Phase 1 需求：CONF-01..05、CLI-01..05、SAFE-06。
+- `.planning/ROADMAP.md` — Phase 1 阶段边界和成功标准。
+- `.planning/research/STACK.md` — 推荐的 Go CLI 技术栈。
+- `.planning/research/ARCHITECTURE.md` — 建议的组件边界。
+- `.planning/research/PITFALLS.md` — 凭据泄露、输出稳定性等阶段风险。
 
 </canonical_refs>
 
 <code_context>
-## Existing Code Insights
+## 现有代码洞察
 
-### Reusable Assets
-- None. The repository is greenfield and currently has no Go source tree.
+### 可复用资产
+- 暂无。当前仓库是 greenfield，还没有 Go 源码树。
 
-### Established Patterns
-- None yet. Phase 1 should establish the initial `cmd/` and `internal/` layout.
+### 已建立模式
+- 暂无。Phase 1 应建立初始 `cmd/` 和 `internal/` 目录结构。
 
-### Integration Points
-- Root `README.md` will later document install/config usage.
-- `AGENTS.md` captures project-level implementation constraints for agent sessions.
+### 集成点
+- 根目录 `README.md` 后续会记录安装、配置和使用方式。
+- `AGENTS.md` 记录项目级实现约束，供 agent 会话读取。
 
 </code_context>
 
 <specifics>
-## Specific Ideas
+## 具体想法
 
-- The CLI is built for AI agents invoked through a skill, so JSON output should be stable enough for prompts and parsers to rely on.
-- Human-readable output remains the default because local debugging and manual inspection still matter.
-- Project-local config should be a simple override mechanism, not a partial merge system.
+- CLI 面向通过 skill 调用的 AI agent，因此 JSON 输出必须足够稳定，能被 prompt 和解析器依赖。
+- human-readable 输出仍然作为默认模式，因为本地调试和人工检查仍然重要。
+- 项目本地配置应作为简单、可预测的覆盖机制，而不是字段级合并系统。
 
 </specifics>
 
 <deferred>
-## Deferred Ideas
+## 延后事项
 
-- Database connection error categories belong in Phase 2.
-- Real database commands, metadata queries, and SQL safety enforcement belong in Phase 2 or later.
-- MCP support remains out of scope for v1.
+- 数据库连接错误分类留到 Phase 2。
+- 真实数据库命令、元数据查询和 SQL 安全执行留到 Phase 2 或后续阶段。
+- MCP 支持继续保持 v1 范围外。
 
 </deferred>
 
